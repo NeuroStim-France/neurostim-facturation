@@ -27,6 +27,19 @@ qui contiennent le medecin, mais tout calcul de consultations doit passer par `z
 cabinet, CSV, Detail, releve). Ne jamais sommer `b.consultations` directement dans le composant `w1`.
 Les actes rTMS et "autres actes" sont rattaches a la facture (pas a un medecin) : ils ne sont pas filtres par medecin.
 
+## Regle no 4 - jamais de "enregistre" sans confirmation de Google
+Contexte : des ecarts de plusieurs centaines d'euros par medecin en nov. 2026. Cause : `xA()` etait lance "a l'aveugle"
+(erreurs avalees par `je`), le message vert s'affichait meme si Google n'avait rien recu, et modifier une facture
+remettait la date de saisie a aujourd'hui. Le logiciel de cartes vitales ne permettra plus de recoupement a partir de
+janvier : cette app est la SEULE source de verite comptable.
+- Toute ecriture vers Google passe par `nsSaveEntry` (facture), `nsDelete` (suppression), `nsSaveConfig` (admin).
+  Appeler directement `xA` / `UA` / `CA` est INTERDIT (verify_features.py le detecte).
+- Ces fonctions font 3 essais + relecture du serveur pour confirmer ; une facture non confirmee reste dans
+  `localStorage["nst_pending"]`, bandeau rouge + bouton "Reessayer l'envoi", renvoi automatique au chargement.
+- Le message de succes (vert / "enregistree") ne s'affiche QUE si la fonction renvoie `true`.
+- Modifier une facture conserve `dateValidation` d'origine.
+- Test de la logique : voir `test_envoi.js` (simulateur de serveur : OK, erreur, reponse illisible, coupure reseau).
+
 ## Contraintes techniques du fichier minifie
 - Pas de commentaires `//` dans les template literals (casse le CSS @import).
 - Pas de `...` spread dans les children React : utiliser `.concat()` ou `Object.assign()`.
@@ -39,3 +52,4 @@ Les actes rTMS et "autres actes" sont rattaches a la facture (pas a un medecin) 
 - 16/11 : regression de 4 correctifs (Detail filtre, tri des colonnes, medecins A-Z, mois precedent) -> regle no 1.
 - Medecins fantomes / disparus a chaque mise a jour -> regle no 2.
 - Lignes d'un autre medecin dans le Detail et dans "Par medecin" -> regle no 3.
+- Factures "enregistrees" mais absentes de Google / date de saisie ecrasee a la modification -> regle no 4.

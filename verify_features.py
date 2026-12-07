@@ -23,6 +23,21 @@ MARQUEURS = {
     "Admin : liste medecins reductible": "mdOp",
     "Releve par medecin": "function relMed",
     "Config : la config distante (Apps Script) prime, plus de fusion avec po": "p?e(p):await CA(po)",
+    "Enregistrement confirme par Google (3 essais + relecture)": "async function nsDo(go,verify)",
+    "Factures non envoyees gardees en attente (nst_pending)": "nst_pending",
+    "Bandeau rouge + bouton Reessayer l'envoi": "R\\xE9essayer l'envoi",
+    "Modification : la date de saisie d'origine est conservee": "dateValidation:$?(l.find(It=>It.id===$)||{}).dateValidation||ba():ba()",
+    "Config admin confirmee par Google": "nsSaveConfig(p).then",
+}
+
+# Appels INTERDITS : toute ecriture vers Google passe par nsSaveEntry / nsDelete / nsSaveConfig.
+INTERDITS = {
+    "xA(it); (envoi sans verification)": "Fn(\"entries\",ut),xA(it)",
+    "xA(S) (envoi sans verification)": "xA(S),i()",
+    "UA(U) direct": "Fn(\"entries\",j),UA(U)",
+    "CA(p) direct dans l'admin": "Fn(\"config\",p),CA(p)",
+    "dateValidation:ba() sans condition": "invoiceNumber:Z,dateValidation:ba(),",
+    "fusion config {...po,...p}": "{...po,...p}",
 }
 
 
@@ -48,6 +63,10 @@ def main():
         present = m in html
         print(("OK        " if present else "MANQUANT  ") + nom)
         erreurs += 0 if present else 1
+    for nom, m in INTERDITS.items():
+        if m in html:
+            print("INTERDIT   " + nom)
+            erreurs += 1
     if "--vs" in sys.argv:
         ref = sys.argv[sys.argv.index("--vs") + 1]
         ancien = subprocess.run(["git", "show", f"{ref}:index.html"], capture_output=True, text=True).stdout
