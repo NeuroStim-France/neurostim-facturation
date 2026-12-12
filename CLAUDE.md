@@ -47,6 +47,7 @@ janvier : cette app est la SEULE source de verite comptable.
 - Pas de caracteres non ASCII dans les props JSX / chaines JS : echappements `\xE9`, `—`...
 - Equilibre des accolades critique. Test de syntaxe : `new Function(code)` (pas `node --check`).
 - Noms de variables courts : verifier qu'un nouveau nom n'existe pas deja (`grep -c`) avant de l'utiliser.
+- `APP_VERSION` (script du haut de index.html) : si elle change, TOUT le localStorage est vide, y compris `nst_pending` (factures pas encore envoyees a Google). Ne jamais la modifier sans verifier qu'aucune facture n'est en attente.
 
 ## Memento des erreurs passees
 - 16/11 : regression de 4 correctifs (Detail filtre, tri des colonnes, medecins A-Z, mois precedent) -> regle no 1.
